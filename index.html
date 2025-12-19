@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>SUPERVECTAR PELIS INTER</title>
+<style>
+:root{
+  --bg:#071025;
+  --card:#0b1220;
+  --muted:#9aa4b2;
+  --highlight:#ffeb3b;
+  --font-size:16px;
+}
+body{
+  font-family:Inter,system-ui;
+  background:linear-gradient(180deg,#041025 0%,var(--bg) 100%);
+  color:#eef2f7;
+  margin:0;
+  padding:16px;
+  font-size: var(--font-size);
+  overflow-x:hidden;
+}
+header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px;}
+h1{font-size:20px;margin:0;color:var(--highlight);font-weight:900;text-shadow:0 0 6px rgba(255,255,0,0.5);}
+input[type=search], select{padding:12px 16px;border-radius:10px;border:1px solid rgba(0,0,0,0.4);background:var(--highlight);color:#000;font-weight:bold;font-size:16px;}
+h2{margin-top:24px;color:#ffeb3b;}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;scroll-behavior:smooth;overflow-x:auto;}
+.card{cursor:pointer;border-radius:8px;overflow:hidden;outline:none;transition: transform 0.2s, box-shadow 0.2s;}
+.card:hover, .card:focus{transform: scale(1.05); box-shadow:0 8px 20px rgba(255,235,59,0.6);}
+.card .img{width:100%;height:220px;object-fit:cover;border-radius:8px;}
+.card .title{font-weight:700;font-size:14px;margin-top:4px;}
+.card .meta{color:var(--muted);font-size:12px;margin-top:2px;}
+.pagination{display:flex;justify-content:center;gap:6px;margin-top:12px;}
+.pagination button{padding:10px 14px;border-radius:6px;border:1px solid #fff;background:transparent;color:#fff;cursor:pointer;font-size:14px;}
+.pagination button.active{background:var(--highlight);color:#000;}
+.pagination button:hover, .pagination button:focus{background:var(--highlight);color:#000;outline:none;}
+.grid::-webkit-scrollbar{display:none;}
+</style>
+</head>
+<body>
+
+<header>
+  <div style="display:flex;align-items:center;gap:10px;">
+    <img src="https://i.ibb.co/HpTQSGB3/cineseries.png" style="height:42px;width:42px;border-radius:50%;object-fit:cover;">
+    <div><h1>SUPERVECTAR PELIS INTERNACIONALES</h1></div>
+  </div>
+  <div class="controls" style="display:flex;gap:8px;flex-wrap:wrap;">
+    <input id="search" type="search" placeholder="Buscar..." tabindex="0">
+    <select id="genre-filter" tabindex="0">
+      <option value="all">Género</option>	  
+      <option value="Acción">Acción</option>
+      <option value="Comedia">Comedia</option>
+      <option value="Drama">Drama</option>
+      <option value="Sci-Fi">Sci-Fi</option>	  
+      <option value="Terror">Terror</option>
+    </select>
+    <select id="filterYear" style="width:100px" tabindex="0"><option value="">Año</option></select>
+  </div>
+</header>
+
+<main>
+  <h2>Películas</h2>
+  <div id="movies-grid" class="grid"></div>
+  <div id="movies-pagination" class="pagination"></div>
+</main>
+
+<script>
+// ===== Datos =====
+const mediaData = [
+  { id:'depredadortierrassalvajes', title:'Depredador Tierras salvajes', year:2025, genre:'Sci-Fi', poster:'https://es.web.img3.acsta.net/r_1920_1080/img/b4/58/b4589a97746c955cc9a0b122c1e039a0.jpg', link:'https://bysezoxexe.com/e/oygjozz9ju3i/'},
+  { id:'AWorkingMan', title:' A Working Man', year:2025, genre:'Acción', poster:'https://es.web.img3.acsta.net/r_1920_1080/img/f7/e8/f7e8bfab7ff4411747575a774235610f.jpeg', link:'https://bysezoxexe.com/e/wgozrp1ktvh3/'},  
+  { id:'BeekeeperElprotector', title:'Beekeeper El protector', year:2024, genre:'Acción', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/24/01/09/15/29/1029381.jpg', link:'https://bysezoxexe.com/e/zjdtx24v5uzd/'},
+  { id:'operacionfortuneelgranengaño', title:'Operacion fortune el gran engaño', year:2023, genre:'Acción', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/22/01/11/11/51/5571341.jpg', link:'https://bysezoxexe.com/e/wx1q9e6lizom/'},  
+  { id:'Alarum', title:'Alarum', year:2025, genre:'Acción', poster:'https://es.web.img3.acsta.net/r_1920_1080/img/cc/62/cc628393f36744bd7f7606dd094f4cf5.jpeg', link:'https://bysezoxexe.com/e/7k4af1j6sc9k/'},  
+  { id:'Armor', title:'Armor', year:2024, genre:'Acción', poster:'https://es.web.img2.acsta.net/r_1920_1080/img/80/ed/80ed90244649bc1dbfca32777ed0115a.jpg', link:'https://bysezoxexe.com/e/gx6dfdcx8mi8/'},
+  { id:'Losmercen4rios', title:'Los mercen4rios', year:2023, genre:'Acción', poster:'https://es.web.img2.acsta.net/r_1920_1080/pictures/23/07/27/08/50/0533940.jpg', link:'https://bysezoxexe.com/e/942xcluzx9mm/'},
+  { id:'samaritan', title:'Samaritan', year:2022, genre:'Acción', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/22/07/11/17/07/2506648.jpg', link:'https://bysezoxexe.com/e/kovdsmg7dgza/'}, 
+  { id:'ElJardinero', title:'El Jardinero', year:2025, genre:'Acción', poster:'https://es.web.img3.acsta.net/r_1920_1080/img/bd/42/bd424311eaf97975ef621520653c7a86.jpg', link:'https://bysezoxexe.com/e/bn92wiodvt2a/'},
+  { id:'matalosatodos2', title:'Matalos a todos 2', year:2024, genre:'Acción', poster:'https://es.web.img3.acsta.net/r_1920_1080/img/1e/22/1e226b780747f3c2e7809c064e921d24.jpg', link:'https://bysezoxexe.com/e/u3ro27em7s35/'},  
+  { id:'darknessofman', title:'Darkness of man', year:2024, genre:'Acción', poster:'https://pics.filmaffinity.com/darkness_of_man-126487275-large.jpg', link:'https://bysezoxexe.com/e/cmfdtqyhwlma/'},    
+  { id:'WantedMan', title:'Wanted Man', year:2024, genre:'Acción', poster:'https://pics.filmaffinity.com/wanted_man-382746509-mmed.jpg', link:'https://bysezoxexe.com/e/adzgifdhjf0p/'},
+  { id:'elmejorpadrino', title:'El mejor padrino', year:2023, genre:'Acción', poster:'https://pics.filmaffinity.com/the_best_man-461155556-large.jpg', link:'https://bysezoxexe.com/e/wybk5kpslcz4/'},      
+  { id:'Agarralocomopuedas', title:'Agarralo como puedas', year:2025, genre:'Comedia', poster:'https://es.web.img2.acsta.net/r_1920_1080/img/56/dd/56dd4ecedfc32ef070bb4cc723ff01c1.jpg', link:'https://bysezoxexe.com/e/oihqv56kb1qa/'},
+  { id:'iceroadvenganza', title:'Ice road venganza', year:2025, genre:'Acción', poster:'https://es.web.img3.acsta.net/r_1920_1080/img/59/8f/598f57042c570bb81c5cb956a34dcf2a.jpg', link:'https://bysezoxexe.com/e/ixci8fxqsd27/'}, 
+  { id:'absolucion', title:'Absolucion', year:2024, genre:'Acción', poster:'https://es.web.img2.acsta.net/r_1920_1080/img/f0/2e/f02e8e0748680c9f504c20d7f2091085.jpg', link:'https://bysezoxexe.com/e/z5n0i2ymombe/'}, 
+  { id:'badboysrideordie', title:'Bad boys ride or die', year:2024, genre:'Acción', poster:'https://es.web.img3.acsta.net/r_1920_1080/img/ec/a6/eca6654ee109cdee185d7a94b51ffdc0.jpg', link:'https://bysezoxexe.com/e/8vvptb78fizc/'},  
+  { id:'superdetectiveenhollywood', title:'Superdetective en Hollywood Axel F', year:2024, genre:'Acción', poster:'https://es.web.img3.acsta.net/r_1920_1080/img/3f/f4/3ff41dc753602c712f9d1ccc1b2e6a37.jpg', link:'https://bysezoxexe.com/e/ejyw54mxh9i6/'}, 
+  { id:'fastandfuriousx', title:'Fast and furious x', year:2023, genre:'Acción', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/23/03/15/17/30/1522817.jpg', link:'https://bysezoxexe.com/e/mi9025efpodm/'},    
+  { id:'bloodshot', title:'Bloodshot', year:2020, genre:'Acción', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/20/01/22/17/09/1712711.jpg', link:'https://bysezoxexe.com/e/8eox5bkyvpoy/'},  
+  { id:'redonecodigotrajerojo', title:'Red One (Codigo Traje Rojo)', year:2024, genre:'Acción', poster:'https://es.web.img3.acsta.net/r_1920_1080/img/c6/f8/c6f8e0d63437fb7df22483178e2d8f2c.jpg', link:'https://bysezoxexe.com/e/yn6ld7whrhlj/'},      
+  { id:'blackadam', title:'Black Adam', year:2022, genre:'Acción', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/22/10/07/16/48/3193754.jpg', link:'https://bysezoxexe.com/e/cif0uj4tuuuk/'},      
+  { id:'alertaroja', title:'Alerta roja', year:2021, genre:'Acción', poster:'https://es.web.img2.acsta.net/r_1920_1080/pictures/21/10/21/15/51/3458190.jpg', link:'https://bysezoxexe.com/e/m6hq5th2mdie/'},        
+  { id:'deadpoolylobezno', title:'Deadpool y lobezno', year:2024, genre:'Acción', poster:'https://es.web.img3.acsta.net/r_1920_1080/img/3f/2e/3f2efc609e5e23d748f1d44231bf6b2f.jpg', link:'https://bysezoxexe.com/e/mf84hfml0o2j/'},        
+  { id:'ElproyectoAdam', title:'El proyecto Adam', year:2022, genre:'Acción', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/22/03/01/15/19/5343614.jpg', link:'https://bysezoxexe.com/e/02cx35bq8z22/'},  
+  { id:'assasin', title:'Assasin', year:2023, genre:'Acción', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/23/02/10/09/54/1290244.jpg', link:'https://bysezoxexe.com/e/0mvpahnqpn5s/'},  
+  { id:'Emboscada', title:'Emboscada', year:2023, genre:'Acción', poster:'https://pics.filmaffinity.com/american_siege-210879338-large.jpg', link:'https://bysezoxexe.com/e/1dq1gx3p88ne/'},  
+  { id:'DetectiveKnightUltimamision', title:'Detective Knight Ultima mision', year:2022, genre:'Acción', poster:'https://es.web.img2.acsta.net/r_1920_1080/pictures/23/02/02/10/44/3007288.jpg', link:'https://bysezoxexe.com/e/481cseer8uq4/'},  
+  { id:'Enellugarequivocado', title:'En el lugar equivocado', year:2022, genre:'Acción', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/22/12/05/18/36/3874024.png', link:'https://bysezoxexe.com/e/x9csomum9qjb/'},  
+  { id:'Ladronesconclase', title:'Ladrones con clase', year:2024, genre:'Acción', poster:'https://pics.filmaffinity.com/cash_out-787149656-large.jpg', link:'https://bysezoxexe.com/e/slu2a62j428w/'},  
+  { id:'MuereHart', title:'Muere Hart', year:2023, genre:'Acción', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/23/01/27/14/11/1680122.jpg', link:'https://bysezoxexe.com/e/m7vqnnfn8vbo/'},  
+  { id:'ParadiseCity', title:'Paradise City', year:2022, genre:'Acción', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/22/10/17/16/42/0286336.jpg', link:'https://bysezoxexe.com/e/6c26lz64uzgd/'},  
+  { id:'KarateKidLeyendas', title:'Karate Kid Leyendas', year:2025, genre:'Acción', poster:'https://es.web.img2.acsta.net/r_1920_1080/img/88/4b/884b672f5e2075e475cbfa24a3b389fa.jpg', link:'https://bysezoxexe.com/e/xm9l1w09sguf/'},  
+  { id:'Elespecialista', title:'El especialista', year:2023, genre:'Acción', poster:'https://es.web.img2.acsta.net/r_1920_1080/pictures/23/08/01/14/32/2162410.jpg', link:'https://bysezoxexe.com/e/tw0pz6ke4570/'},  
+  { id:'Jefesdeestado', title:'Jefes de estado', year:2025, genre:'Acción', poster:'https://es.web.img3.acsta.net/r_1920_1080/img/61/32/6132ac43dacd2182b40816a72262d2a1.jpg', link:'https://bysezoxexe.com/e/wbtl1hmfka7f/'},  
+  { id:'Jackpot', title:'Jackpot', year:2024, genre:'Acción', poster:'https://es.web.img3.acsta.net/r_1920_1080/img/09/03/0903f9799f97bc96a35958c2a422d7e4.jpg', link:'https://bysezoxexe.com/e/5euz0m3mjkvf/'},  
+  { id:'Freelance', title:'Freelance', year:2023, genre:'Acción', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/24/02/07/14/26/3280795.jpg', link:'https://bysezoxexe.com/e/um7h3htfvtim/'},  
+  { id:'tierrasperdidas', title:'Tierras perdidas', year:2025, genre:'Acción', poster:'https://es.web.img2.acsta.net/r_1920_1080/img/7a/5e/7a5eaede72b1438b4faaf2d545207d54.jpg', link:'https://bysezoxexe.com/e/pubuuo6d8c29/'},  
+  { id:'JuegodeespiasLaciudadeterna', title:'Juego de espias La ciudad eterna', year:2024, genre:'Acción', poster:'https://es.web.img3.acsta.net/r_1920_1080/img/b6/6f/b66fcb4e9addc33446ca660431e2b11c.jpg', link:'https://bysezoxexe.com/e/eyihzpl6mqjk/'},  
+  { id:'Juegodeasesinos', title:'Juego de asesinos', year:2024, genre:'Acción', poster:'https://pics.filmaffinity.com/the_killer_s_game-882488300-large.jpg', link:'https://bysezoxexe.com/e/529bwwjyun4g/'},  
+  { id:'Gunslingers', title:'Gunslingers', year:2025, genre:'Acción', poster:'https://pics.filmaffinity.com/gunslingers-565790328-large.jpg', link:'https://bysezoxexe.com/e/gouh0x2c6rbc/'},
+  { id:'arcadian', title:'Arcadian', year:2024, genre:'Terror', poster:'https://pics.filmaffinity.com/arcadian-552096259-large.jpg', link:'https://bysezoxexe.com/e/r3rg55o2eqj4/'},  
+  { id:'rendfield', title:'Rendfield', year:2023, genre:'Terror', poster:'https://es.web.img2.acsta.net/r_1920_1080/pictures/23/01/16/12/22/1834952.jpg', link:'https://bysezoxexe.com/e/hf46v09h4j9n/'},    
+  { id:'DestinofinalLazosdesangre', title:'Destino final Lazos de sangre', year:2025, genre:'Terror', poster:'https://es.web.img3.acsta.net/r_1920_1080/img/9b/98/9b98ab62cbc8ef37c708c652dc72a905.jpg', link:'https://bysezoxexe.com/e/avn2c36h1rrq/'},
+  { id:'seloquehicisteiselultimoverano', title:'se lo que hicisteis el ultimo verano', year:2025, genre:'Terror', poster:'https://es.web.img3.acsta.net/r_1920_1080/img/a0/f6/a0f6986ac45b6ef8ae0ebff95cf9939b.jpg', link:'https://bysezoxexe.com/e/a93d9e0f98ve/'}, 
+  { id:'tronares', title:'Tron Ares', year:2025, genre:'Sci-Fi', poster:'https://es.web.img3.acsta.net/r_1920_1080/img/22/eb/22ebd190f8e6d3a3e2760240de85dc56.jpg', link:'https://bysezoxexe.com/e/77bhzgis8wfl/'},
+  { id:'laguerradelosmundos', title:'La guerra de los mundos', year:2025, genre:'Sci-Fi', poster:'https://pics.filmaffinity.com/war_of_the_worlds-696322913-large.jpg', link:'https://bysezoxexe.com/e/0jzsw66tzd1k/'},
+  { id:'jurassicworldelrenacer', title:'Jurassic world: El renacer', year:2025, genre:'Sci-Fi', poster:'https://es.web.img2.acsta.net/r_1920_1080/img/b5/8e/b58eb14511f96ff489d1aa6972af8b1a.jpg', link:'https://bysezoxexe.com/e/c46318ygoi0p/'},
+  { id:'superman', title:'Superman', year:2025, genre:'Sci-Fi', poster:'https://es.web.img2.acsta.net/r_1920_1080/img/b3/3e/b33e01f98f8ca3702a3554791633fd6c.jpg', link:'https://bysezoxexe.com/e/77a0ye6456sl/'},
+  { id:'los4fantasticos', title:'Los 4 Fantásticos: primeros pasos', year:2025, genre:'Sci-Fi', poster:'https://es.web.img2.acsta.net/r_1920_1080/img/a8/7c/a87c158d7a0c9ac165a2d6e740c14af7.jpg', link:'https://bysezoxexe.com/e/2tjdlfxcuhaw/'},  
+  { id:'capitanamerica', title:'Capitán América: Brave New World', year:2025, genre:'Sci-Fi', poster:'https://es.web.img2.acsta.net/r_1920_1080/img/7f/40/7f40c04fa15064966afb73581ba2feab.jpg', link:'https://bysezoxexe.com/e/dgqpjua2chwk/'},
+  { id:'IndianaJonesyeldialdeldestino', title:'Indiana Jones y el dial del destino', year:2023, genre:'Sci-Fi', poster:'https://es.web.img2.acsta.net/r_1920_1080/pictures/23/05/23/09/22/5897937.jpg', link:'https://bysezoxexe.com/e/u66x0fb4hj8t/'},  
+  { id:'Terrifier3', title:'Terrifier 3', year:2024, genre:'Terror', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/23/11/08/08/26/3084799.jpg', link:'https://bysezoxexe.com/e/f234g0c8s0ye/'},
+  { id:'Terrifier2', title:'Terrifier 2', year:2022, genre:'Terror', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/22/12/27/12/24/4448854.jpg', link:'https://bysezoxexe.com/e/otitf2ppt4f1/'},
+  { id:'Terrifier1', title:'Terrifier 1', year:2016, genre:'Terror', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/23/05/22/23/33/0283734.png', link:'https://bysezoxexe.com/e/itcjbe3ajf33/'},  
+  { id:'28añosdespues', title:'28 años despues', year:2025, genre:'Terror', poster:'https://es.web.img3.acsta.net/r_1920_1080/img/5c/f3/5cf309bb27c25dd8a20548e7e6ae9d94.jpg', link:'https://bysezoxexe.com/e/ercrsideydgg/'},
+  { id:'28semanasdespues', title:'28 semanas despues', year:2007, genre:'Terror', poster:'https://es.web.img2.acsta.net/r_1920_1080/medias/nmedia/18/89/50/99/20051366.jpg', link:'https://bysezoxexe.com/e/cqpuueqy1v9b/'},
+  { id:'28diasdespues', title:'28 dias despues', year:2002, genre:'Terror', poster:'https://es.web.img2.acsta.net/r_1920_1080/medias/nmedia/18/79/49/98/19505162.jpg', link:'https://bysezoxexe.com/e/0cyrzddgiqbg/'},
+];
+
+// ===== Variables =====
+let itemsPerPage = 60; 
+let moviePage = 1;
+let filteredData = mediaData;
+let movieFocus = 0;
+
+// ===== Elementos =====
+const searchEl = document.getElementById('search');
+const genreEl = document.getElementById('genre-filter');
+const yearEl = document.getElementById('filterYear');
+const moviesEl = document.getElementById('movies-grid');
+const moviesPagEl = document.getElementById('movies-pagination');
+
+// ===== Filtros dinámicos =====
+[...new Set(mediaData.map(i=>i.year))].sort((a,b)=>b-a).forEach(y=>{
+  const o=document.createElement('option'); o.value=y; o.textContent=y; yearEl.appendChild(o);
+});
+
+// ===== Render películas =====
+function renderMovies(data){
+  const movies = data;
+  const totalPages = Math.ceil(movies.length/itemsPerPage) || 1;
+  if(moviePage>totalPages) moviePage=totalPages;
+
+  const start = (moviePage-1)*itemsPerPage;
+  const end = start + itemsPerPage;
+
+  moviesEl.innerHTML='';
+  movies.slice(start,end).forEach((item, idx)=>{
+    const div=document.createElement('div');
+    div.className='card'; div.tabIndex=0;
+    div.dataset.index = idx;
+    div.innerHTML=`<img class="img" src="${item.poster}">
+                     <div class="info">
+                       <div class="title">${item.title}</div>
+                       <div class="meta">${item.year} • ${item.genre}</div>
+                     </div>`;
+    div.onclick=()=>window.open(item.link,'_blank');
+    moviesEl.appendChild(div);
+  });
+
+  // Paginación
+  moviesPagEl.innerHTML='';
+  for(let i=1;i<=totalPages;i++){
+    const btn=document.createElement('button'); btn.textContent=i;
+    if(i===moviePage) btn.classList.add('active');
+    btn.onclick=()=>{ moviePage=i; movieFocus=0; renderMovies(filteredData); };
+    moviesPagEl.appendChild(btn);
+  }
+
+  setFocus(movieFocus);
+}
+
+// ===== Filtros =====
+function applyFilters(){
+  const q = searchEl.value.toLowerCase();
+  const genre = genreEl.value;
+  const year = yearEl.value;
+
+  filteredData = mediaData.filter(m=>
+    (genre==='all'||m.genre===genre) &&
+    (!year||String(m.year)===year) &&
+    m.title.toLowerCase().includes(q)
+  );
+  moviePage=1;
+  movieFocus=0;
+  renderMovies(filteredData);
+}
+
+searchEl.oninput=genreEl.onchange=yearEl.onchange=applyFilters;
+
+// ===== Foco teclado con paginación y desplazamiento =====
+function setFocus(idx){
+  const cards = moviesEl.querySelectorAll('.card');
+  if(cards[idx]){
+    cards[idx].focus();
+    // Desplazamiento horizontal si está fuera de la vista
+    const rect = cards[idx].getBoundingClientRect();
+    const gridRect = moviesEl.getBoundingClientRect();
+    if(rect.left < gridRect.left) moviesEl.scrollLeft -= (gridRect.left - rect.left + 10);
+    if(rect.right > gridRect.right) moviesEl.scrollLeft += (rect.right - gridRect.right + 10);
+  }
+}
+
+document.addEventListener('keydown', e=>{
+  const cards = moviesEl.querySelectorAll('.card');
+  if(cards.length===0) return;
+
+  if(e.key==='ArrowRight'){
+    movieFocus++;
+    if(movieFocus>=cards.length){
+      moviePage++;
+      movieFocus=0;
+      renderMovies(filteredData);
+    } else setFocus(movieFocus);
+    e.preventDefault();
+  }
+
+  if(e.key==='ArrowLeft'){
+    movieFocus--;
+    if(movieFocus<0){
+      if(moviePage>1){
+        moviePage--;
+        renderMovies(filteredData);
+        const newCards = moviesEl.querySelectorAll('.card');
+        movieFocus = newCards.length - 1;
+        setFocus(movieFocus);
+      } else movieFocus=0;
+    } else setFocus(movieFocus);
+    e.preventDefault();
+  }
+
+  if(e.key==='ArrowDown'){
+    movieFocus += 4;
+    const cardsLength = moviesEl.querySelectorAll('.card').length;
+    if(movieFocus>=cardsLength){
+      moviePage++;
+      movieFocus = movieFocus % cardsLength;
+      renderMovies(filteredData);
+    } else setFocus(movieFocus);
+    e.preventDefault();
+  }
+
+  if(e.key==='ArrowUp'){
+    movieFocus -= 4;
+    if(movieFocus<0){
+      if(moviePage>1){
+        moviePage--;
+        renderMovies(filteredData);
+        const newCards = moviesEl.querySelectorAll('.card');
+        movieFocus = newCards.length + movieFocus;
+        setFocus(movieFocus);
+      } else movieFocus=0;
+    } else setFocus(movieFocus);
+    e.preventDefault();
+  }
+
+  if(e.key==='Enter'){ cards[movieFocus].click(); e.preventDefault(); }
+});
+
+// ===== Inicializar =====
+renderMovies(mediaData);
+</script>
+
+</body>
+</html>
+
